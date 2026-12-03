@@ -1,7 +1,9 @@
 import numpy as np
 from zadoff import generate_ZC_wave
 
-def permutation_polynomial(time, linear_coeff: int, quad_coeff: int, length: int):
+def permutation_polynomial(length:int, quad_coeff: int, linear_coeff: int):
+
+    n = np.arange(0, length)
     
     # 1. linear_coeff most be relatively prime to length
     if np.gcd(linear_coeff, length) != 1:
@@ -19,13 +21,12 @@ def permutation_polynomial(time, linear_coeff: int, quad_coeff: int, length: int
         raise ValueError("Invalid Permutation: All primes divide quad_coeff must also divide N")
     
     # constant factor in interleaver polynomial excluded cause its a cyclic shift that doesn't affect the output
-    return (quad_coeff * time ** 2 + linear_coeff * time) % length
+    return (quad_coeff * n ** 2 + linear_coeff * n) % length
 
 def generate_interleaved_ZC(length: int, root: int, quad_coeff: int, linear_coeff: int):
     
-    n = np.arange(0, length)
 
-    permutated = permutation_polynomial(n, linear_coeff, quad_coeff, length)
+    permutated = permutation_polynomial(length, linear_coeff, quad_coeff)
 
     return generate_ZC_wave(permutated, length, root)
  
