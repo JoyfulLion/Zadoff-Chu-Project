@@ -1,7 +1,7 @@
 import numpy as np
 from zadoff import generate_ZC_wave
 
-def permutation_polynomial(length:int, quad_coeff: int, linear_coeff: int):
+def permutation_polynomial(length:int,  quad_coeff: int, linear_coeff: int):
 
     n = np.arange(0, length)
     
@@ -22,16 +22,17 @@ def permutation_polynomial(length:int, quad_coeff: int, linear_coeff: int):
     
     # constant factor in interleaver polynomial excluded cause its a cyclic shift that doesn't affect the output
     permutated = (quad_coeff * n ** 2 + linear_coeff * n) % length
-    
-    return (quad_coeff * n ** 2 + linear_coeff * n) % length
-
-def generate_interleaved_ZC(length: int, root: int, quad_coeff: int, linear_coeff: int):
-    
-    permutated = permutation_polynomial(length, linear_coeff, quad_coeff)
-    
+    print(permutated)
     if len(np.unique(permutated)) == len(permutated):
-        return generate_ZC_wave(permutated, length, root)
+        return permutated 
     else:
         raise ValueError("Permutation Rejected")
- 
+    
+
+def generate_interleaved_ZC(length: int, root: int,  quad_coeff: int, linear_coeff: int):
+    
+    permutated = permutation_polynomial(length, quad_coeff, linear_coeff)
+    
+    return generate_ZC_wave(permutated, length = length, root = root)
+    
     
