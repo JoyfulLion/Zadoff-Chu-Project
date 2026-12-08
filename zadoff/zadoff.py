@@ -13,8 +13,13 @@ def generate_ZC_wave(time, length: int, root: int):
         raise ValueError("This Does not Produce A Valid ZC")
 
     parity_correct = 0 if length % 2 == 0 else 1
+
+    # increasing the numerator by 2 * length is same, so to avoid overflow, we take that modulus
+
+    time_terms = (time * (time + parity_correct)) % (2 * length)
+    root_time_product = (time_terms * root) % (2 * length)
     
-    output = np.exp(-1j * np.pi * root * time * (time + parity_correct) / length)
+    output = np.exp(-1j * np.pi * root_time_product / length)
 
     return output
 
