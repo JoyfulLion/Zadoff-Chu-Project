@@ -23,7 +23,7 @@ def generate_ZC_wave(time, length: int, root: int):
 
     return output
 
-def generate_ZC(length: int, root: int) -> np.ndarray:
+def generate_ZC(length: int, root: int):
 
     n = np.arange(0, length)
 
