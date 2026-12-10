@@ -4,6 +4,14 @@ import numpy as np
 
 Columns = ["kind", "n", "N", "u", "a2", "a1", "v", "g", "m", "is_plain_ZC", "eff_root", "max_sidelobe", "argmax_lag", "argmax_lag_folded", "max_over_sqrtN", "max_over_N", "max_over_sqrtNg", "peak_error", "runtime"]
 
+# this function handles changes in columns (in case we add more parameters)
+def check_header(path):
+    if path.exists() and path.stat().st_size != 0:
+        with path.open(newline = "") as output:
+            header = next(csv.reader(output))
+        if header != Columns:
+            raise ValueError(f"{path} has columns {header} but expected {Columns}")
+
 # this function checks which parameters have already been run
 def load_finished(path):
     if not path.exists() or path.stat().st_size == 0:
@@ -37,6 +45,8 @@ def run_scan(n_values, samples_per_v: int, seed: int, out_csv, peak_tol: float):
     clean_last_line(out_csv)
     # check whether there's content in it already
     make_header = not out_csv.exists() or out_csv.stat().st_size == 0
+    # check that the header is valid 
+    check_header(out_csv)
     # write using the append mode
     with out_csv.open("a", newline = "") as output:
         writer = csv.DictWriter(output, fieldnames = Columns)
@@ -51,10 +61,10 @@ def run_scan(n_values, samples_per_v: int, seed: int, out_csv, peak_tol: float):
                 kind, N, u, a2, a1 = parameter
                 if (N, u, a2, a1) in existing_parameters:
                     continue
-                t0 = time.time()
+                t0 = time.perf_counter()
                 results = analyze_single(N, u, a2, a1)
                 results["kind"] = kind
-                results["runtime"] = time.time() - t0
+                results["runtime"] = time.perf_counter() - t0
                 if results["peak_error"] > peak_tol:
                     raise RuntimeError(f"Peak error exceeded maximum threshold: {parameter}: {results}")
                 writer.writerow(results)
