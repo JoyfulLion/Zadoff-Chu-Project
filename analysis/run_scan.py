@@ -69,4 +69,3 @@ def run_scan(n_values, samples_per_v: int, seed: int, out_csv, peak_tol: float):
                     raise RuntimeError(f"Peak error exceeded maximum threshold: {parameter}: {results}")
                 writer.writerow(results)
                 output.flush()
-                existing_parameters.add((N, u, a2, a1))
