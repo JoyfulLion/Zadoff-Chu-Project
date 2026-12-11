@@ -24,10 +24,10 @@ def make_parameters_list(n: int, samples_per_v: int, seed: int):
     # remove duplicate tests owing to random gen overlapping with predefined tests
     unique_tests = {}
 
-    for tests in tests:
+    for test in tests:
         params = test[1:]
         if params not in unique_tests:
             unique_tests[params] = test
 
-    return list(unique_tets.values())
+    return list(unique_tests.values())
 

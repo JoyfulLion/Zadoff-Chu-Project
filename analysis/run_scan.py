@@ -1,6 +1,7 @@
 import csv, time
 from pathlib import Path
-import numpy as np
+from .analyze import make_parameters_list
+from .analyze_single import analyze_single
 
 Columns = ["kind", "n", "N", "u", "a2", "a1", "v", "g", "m", "is_plain_ZC", "eff_root", "max_sidelobe", "argmax_lag", "argmax_lag_folded", "max_over_sqrtN", "max_over_N", "max_over_sqrtNg", "peak_error", "runtime"]
 
@@ -36,6 +37,8 @@ def clean_last_line(path):
         # if it doesn't rewrite it to one before that line
         path.write_bytes(data[:data.rfind(b"\n") + 1])
 
+
+
 def run_scan(n_values, samples_per_v: int, seed: int, out_csv, peak_tol: float):
     # define where the csv table is written
     out_csv = Path(out_csv)
@@ -55,11 +58,15 @@ def run_scan(n_values, samples_per_v: int, seed: int, out_csv, peak_tol: float):
             writer.writeheader()
         # load the parameters already computed
         existing_parameters = load_finished(out_csv)
+        # define variables to keep track of new tests
+        added = 0
+        dropped = 0
         # iterate over the test values and compute results
         for n in n_values:
             for parameter in make_parameters_list(n, samples_per_v, seed):
                 kind, N, u, a2, a1 = parameter
                 if (N, u, a2, a1) in existing_parameters:
+                    dropped += 1
                     continue
                 t0 = time.perf_counter()
                 results = analyze_single(N, u, a2, a1)
@@ -68,4 +75,6 @@ def run_scan(n_values, samples_per_v: int, seed: int, out_csv, peak_tol: float):
                 if results["peak_error"] > peak_tol:
                     raise RuntimeError(f"Peak error exceeded maximum threshold: {parameter}: {results}")
                 writer.writerow(results)
+                added += 1
                 output.flush()
+        print(f"Rows Written: {added} Tests Dropped: {dropped}")

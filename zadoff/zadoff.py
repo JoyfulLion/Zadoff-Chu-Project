@@ -1,5 +1,4 @@
 import numpy as np
-import matplotlib.pyplot as plt
 
 
 # The vanilla Zadoff Chu wave comes with these parameters:

@@ -1,5 +1,5 @@
 import numpy as np
-from zadoff import generate_ZC_wave
+from .zadoff import generate_ZC_wave
 
 def permutation_polynomial(length:int,  quad_coeff: int, linear_coeff: int):
 
