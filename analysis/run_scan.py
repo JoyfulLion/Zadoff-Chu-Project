@@ -1,6 +1,6 @@
 import csv, time
 from pathlib import Path
-from .analyze import make_parameters_list
+from .make_parameters import make_parameters_list
 from .analyze_single import analyze_single
 
 Columns = ["kind", "n", "N", "u", "a2", "a1", "v", "g", "m", "is_plain_ZC", "eff_root", "max_sidelobe", "argmax_lag", "argmax_lag_folded", "max_over_sqrtN", "max_over_N", "max_over_sqrtNg", "peak_error", "runtime"]
